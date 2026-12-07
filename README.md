@@ -11,6 +11,31 @@ A small, policy-driven GitHub squash-merge runner. It verifies the exact combina
 
 The standalone command evaluates one PR per invocation. Your scheduler or orchestrator supplies PR numbers. The project does not install a polling service, mint App tokens, change GitHub protection rules, deploy code, or manage Kubernetes. It never relaxes failing checks.
 
+## Architecture
+
+The runner reads GitHub evidence and decides whether the PR is ready. GitHub branch protection still enforces the repository’s rules at merge time. The scheduler, token broker, and deployment pipeline belong to the team using the tool.
+
+```mermaid
+flowchart LR
+    Trigger["Operator or scheduler<br/>supplies a PR number"] --> Runner["Auto CI Merge runner"]
+    Policy["Operator-owned policy<br/>target, checks, allowed paths"] --> Runner
+    Evidence["GitHub PR, proposed merge commit,<br/>and exact-commit check results"] --> Runner
+    Runner --> Ready{"Exact candidate and all<br/>required checks verified?"}
+    Ready -->|No| Stop["Stop without writing"]
+    Ready -->|Yes| Mode{"Execute enabled?"}
+    Mode -->|No| Preview["Report: would merge"]
+    Mode -->|Yes| Protect{"Strict GitHub branch<br/>protection verified?"}
+    Protect -->|No| Stop
+    Protect -->|Yes| Merge["Request one squash merge"]
+    Merge --> Result{"Parent and tree match<br/>the checked candidate?"}
+    Result -->|Yes| Done["Verified merge"]
+    Result -->|No or uncertain| Review["Keep review marker;<br/>block later writes"]
+    Done -.-> Deployment["Optional existing deployment pipeline"]
+
+    classDef mono fill:#fff,stroke:#111,color:#111;
+    class Trigger,Runner,Policy,Evidence,Ready,Stop,Mode,Preview,Protect,Merge,Result,Done,Review,Deployment mono;
+```
+
 ## Quickstart
 
 Requires Python 3.10+ on a POSIX host with file locking, and access to the GitHub API. No third-party Python packages are needed.
