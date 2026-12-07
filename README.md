@@ -1,4 +1,4 @@
-# CI Merge Gate
+# Auto CI Merge
 
 A small, policy-driven GitHub squash-merge runner. It verifies the exact combination of a PR's head and its target branch, waits for explicitly trusted checks to pass, and leaves deployment to your existing pipeline. It works with any compatible GitHub repository, whether it holds a website, backend, or infrastructure code.
 
