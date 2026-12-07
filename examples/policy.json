@@ -1,0 +1,10 @@
+{
+  "repository": "example-org/example-service",
+  "target_branch": "integration",
+  "required_checks": [
+    {"name": "unit-tests", "app_id": 12345},
+    {"name": "security-scan", "app_id": 23456}
+  ],
+  "allowed_paths": ["src/", "tests/", "README.md"],
+  "execute_enabled": false
+}
